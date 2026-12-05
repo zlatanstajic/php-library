@@ -14,11 +14,10 @@ HTTP services additionally require `ext-curl`, and PDO connections require
 
 ## Installation
 
-No stable version has been tagged yet. Install the development version from
-`master`:
+Install the latest compatible stable release:
 
 ```bash
-composer require zlatanstajic/php-library:dev-master
+composer require zlatanstajic/php-library
 ```
 
 In a standalone script, load Composer before importing library classes:

@@ -57,3 +57,13 @@ jobs:
             build/coverage.xml
             build/coverage.txt
           if-no-files-found: error
+
+      - name: Verify the source archive
+        shell: bash
+        run: |
+          archive_dir="$(mktemp -d)"
+          trap 'rm -r -- "${archive_dir:?}"' EXIT
+          git archive HEAD | tar -x -C "$archive_dir"
+          cd "$archive_dir"
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          php -r 'require "vendor/autoload.php"; exit(class_exists("PHP_Library\\Core\\Data\\Validation") ? 0 : 1);'

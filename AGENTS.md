@@ -38,8 +38,9 @@ vendor/bin/pest tests/Core/Data/RandomTest.php
 vendor/bin/pest --filter "generates a numeric sequence"
 ```
 
-The suite is self-contained: fixtures are generated at run time, and nothing
-needs a database, a network or a downloaded folder. Live-resource tests are
+The default suite uses local fixtures and runs without a database or internet
+access. HTTP tests require cURL and `proc_open()` to start a PHP fixture server
+on a loopback port. Live-resource tests are
 skipped unless `PHPLIB_MYSQL=1` (`PDO_Connection`, `Dump`) or
 `PHPLIB_NETWORK=1` (`Web_Service`) is set; the MySQL ones read
 `PHPLIB_MYSQL_HOST`, `PHPLIB_MYSQL_USER`, `PHPLIB_MYSQL_PASS` and

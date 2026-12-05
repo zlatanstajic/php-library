@@ -35,7 +35,7 @@
   "minimum-stability": "stable",
   "require": {
     "php": "^8.5",
-    "phpoffice/phpspreadsheet": "^5.9"
+    "phpoffice/phpspreadsheet": "^5.10"
   },
   "require-dev": {
     "laravel/pint": "^1.30",

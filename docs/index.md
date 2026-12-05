@@ -24,11 +24,10 @@ security
 
 ## Install
 
-No stable version has been tagged yet, so install the development version from
-`master`:
+Install the latest compatible stable release:
 
 ```bash
-composer require zlatanstajic/php-library:dev-master
+composer require zlatanstajic/php-library
 ```
 
 Composer provides the autoloader. Import the class you need and call it
@@ -76,4 +75,4 @@ The library is tested with Pest and requires at least 80% line coverage on
 every project check.
 ```
 
-[Download the `master` source archive](https://github.com/zlatanstajic/php-library/archive/refs/heads/master.zip)
+[Download the source archive from the latest GitHub release](https://github.com/zlatanstajic/php-library/releases/latest)

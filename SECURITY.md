@@ -26,7 +26,7 @@ use the runtime and dependency constraints in `composer.json` for your release.
 This package provides utilities, not application authentication or authorization.
 Applications must authorize file access, constrain remote destinations, and keep
 database credentials and executable configuration under their own control.
-See [Security and trusted inputs](docs/security.md) for the relevant API boundaries.
+See [Security and trusted inputs](https://github.com/zlatanstajic/php-library/blob/master/docs/security.md) for the relevant API boundaries.
 
 Check locked dependencies with `composer audit --locked` when reviewing or
 updating them. This advisory check needs network access and is separate from the

@@ -11,7 +11,7 @@
 A dependency-light set of PHP 8.5 classes whose attributes and methods facilitate the development of web applications. PHP Library covers dates, validation, files, spreadsheets, HTTP services, site metadata and SQL connections, and can be dropped into any project or framework — [CodeIgniter](https://www.codeigniter.com), [Laravel](https://laravel.com) or none at all.
 
 <p align="center">
-  <img src="assets/logos/logo-blue.png" alt="PHP Library" width="100%">
+  <img src="https://raw.githubusercontent.com/zlatanstajic/php-library/master/assets/logos/logo-blue.png" alt="PHP Library" width="100%">
 </p>
 
 ## Table of Contents
@@ -91,15 +91,15 @@ A dependency-light set of PHP 8.5 classes whose attributes and methods facilitat
 
 ### Composer
 
-No stable version has been tagged yet. Install the development version from `master` into an existing project:
+Install the latest compatible stable release into an existing project:
 
 ```bash
-composer require zlatanstajic/php-library:dev-master
+composer require zlatanstajic/php-library
 ```
 
 ### Manual
 
-Download the [`master` source archive](https://github.com/zlatanstajic/php-library/archive/refs/heads/master.zip), extract it, then run `composer install --no-dev` in the extracted directory. The archive contains the library source; Composer supplies its runtime dependencies and autoloader.
+Download the source archive from the [latest GitHub release](https://github.com/zlatanstajic/php-library/releases/latest), extract it, then run `composer install --no-dev` in the extracted directory. The archive contains the library source; Composer supplies its runtime dependencies and autoloader.
 
 ### From Source
 
@@ -177,14 +177,14 @@ Classes are either all-static utilities — `Format`, `Date_Time_Format`, `Email
 
 Legacy compatibility methods that retain global state, emit responses, or
 duplicate native PHP APIs are documented in the
-[migration guide](docs/migration.md). New code should use the composable
+[migration guide](https://github.com/zlatanstajic/php-library/blob/master/docs/migration.md). New code should use the composable
 replacements listed there.
 
 ### Error Handling
 
 **Nothing in this library throws.** [Message](src/system/informations/Message.php) accumulates three arrays behind `protected` setters and `public` getters, and every stateful class extends it — directly, or through [Testing](src/system/examinations/Testing.php) or [Connection](src/system/associations/Connection.php). Read the outcome back with `has_errors()`, `get_error()` and their `success` and `file` counterparts.
 
-Because failure paths record rather than throw, they legitimately emit PHP warnings for a missing file or a bad configuration. [phpunit.xml](phpunit.xml) therefore fails on deprecations but only surfaces warnings and notices.
+Because failure paths record rather than throw, they legitimately emit PHP warnings for a missing file or a bad configuration. [phpunit.xml](https://github.com/zlatanstajic/php-library/blob/master/phpunit.xml) therefore fails on deprecations but only surfaces warnings and notices.
 
 [⬆ back to top](#table-of-contents)
 
@@ -194,7 +194,7 @@ Because failure paths record rather than throw, they legitimately emit PHP warni
 
 The published documentation lives at **<https://zlatanstajic.github.io/php-library/>** and covers installation, examples and the public API reference.
 
-Sources are the MyST Markdown files under [docs](docs/), built with Sphinx. [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds them on pull requests and publishes successful builds on pushes or manual dispatches on `master`. To build them locally, install the pinned dependencies in a Python virtual environment:
+Sources are the MyST Markdown files under [docs](https://github.com/zlatanstajic/php-library/tree/master/docs), built with Sphinx. [`.github/workflows/pages.yml`](https://github.com/zlatanstajic/php-library/blob/master/.github/workflows/pages.yml) builds them on pull requests and publishes successful builds on pushes or manual dispatches on `master`. To build them locally, install the pinned dependencies in a Python virtual environment:
 
 ```bash
 python -m pip install --requirement docs/requirements.txt
@@ -243,13 +243,13 @@ composer run peck
 
 Peck shells out to `aspell`, so install it first — `sudo apt-get install aspell aspell-en` on Debian and Ubuntu, `brew install aspell` on macOS. Paths ignored by Git are skipped automatically.
 
-Technical terms, PHP function names and the library's own British spellings are listed under `ignore.words` in [peck.json](peck.json). Add a term there rather than renaming a class, method or parameter to satisfy the checker — naming is public API.
+Technical terms, PHP function names and the library's own British spellings are listed under `ignore.words` in [peck.json](https://github.com/zlatanstajic/php-library/blob/master/peck.json). Add a term there rather than renaming a class, method or parameter to satisfy the checker — naming is public API.
 
 ### Automated Refactoring
 
 [Rector](https://getrector.com) checks `src/` and `tests/` against the PHP
 version declared in `composer.json`. Its configuration lives in
-[rector.php](rector.php).
+[rector.php](https://github.com/zlatanstajic/php-library/blob/master/rector.php).
 
 ```bash
 # Preview required refactors and fail when the tree is outdated
@@ -270,7 +270,7 @@ Actions enforce the same Rector baseline.
 composer run phpstan
 ```
 
-The configured rules are in [phpstan.neon](phpstan.neon).
+The configured rules are in [phpstan.neon](https://github.com/zlatanstajic/php-library/blob/master/phpstan.neon).
 
 [⬆ back to top](#table-of-contents)
 
@@ -278,7 +278,7 @@ The configured rules are in [phpstan.neon](phpstan.neon).
 
 ## Testing
 
-PHP Library is covered with [Pest](https://pestphp.com) tests. They generate every fixture they need at run time, so the suite is self-contained: no database, no network and no downloaded folder are required.
+PHP Library is covered with [Pest](https://pestphp.com) tests. The default suite uses local fixtures and runs without a database or internet access. HTTP tests require cURL and `proc_open()` to start a PHP fixture server on a loopback port.
 
 ```bash
 composer run test
@@ -295,7 +295,7 @@ vendor/bin/pest tests/Core/Data/RandomTest.php
 vendor/bin/pest --filter "generates a numeric sequence"
 ```
 
-The configured rules are in [phpunit.xml](phpunit.xml).
+The configured rules are in [phpunit.xml](https://github.com/zlatanstajic/php-library/blob/master/phpunit.xml).
 
 ### Live-Resource Tests
 
@@ -310,7 +310,7 @@ The MySQL tests read `PHPLIB_MYSQL_HOST`, `PHPLIB_MYSQL_USER`, `PHPLIB_MYSQL_PAS
 
 ### Pre-commit Hook
 
-The repository includes a version-controlled hook at [`.githooks/pre-commit`](.githooks/pre-commit) that runs `composer run check` before each commit. It is installed by Composer's `post-install-cmd` and `post-update-cmd` scripts. To install or refresh it explicitly, run:
+The repository includes a version-controlled hook at [`.githooks/pre-commit`](https://github.com/zlatanstajic/php-library/blob/master/.githooks/pre-commit) that runs `composer run check` before each commit. It is installed by Composer's `post-install-cmd` and `post-update-cmd` scripts. To install or refresh it explicitly, run:
 
 ```bash
 composer run hooks:install
