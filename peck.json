@@ -35,6 +35,8 @@
             "unlink",
             "utf"
         ],
-        "paths": []
+        "paths": [
+            "graphify-out"
+        ]
     }
 }
