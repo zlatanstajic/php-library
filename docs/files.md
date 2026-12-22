@@ -4,6 +4,7 @@
 
 ```php
 use PHP_Library\Core\Files\File;
+use PHP_Library\Core\Files\Image_Access_Policy;
 
 File::write_to_file('/tmp/events.log', 'Started'); // append
 File::write_to_file('/tmp/events.log', 'Header', false); // prepend
@@ -27,14 +28,15 @@ File::$image = [
 ];
 
 $path = File::image('profile.png');
-$localPath = File::image('profile.png', local_only: true); // reject URI schemes
+$localPath = File::image('profile.png', Image_Access_Policy::LOCAL_ONLY);
 ```
 
-The second argument enables local-only mode: URI schemes are rejected before
-image access and the configured default path is returned. Omitting the argument
-preserves remote image reads for trusted callers. Local-only mode allows plain
-local paths but does not authorize access to them; applications must validate
-the requested path.
+`File::image()` defaults to `Image_Access_Policy::TRUSTED`, preserving remote
+reads for trusted callers. Pass `Image_Access_Policy::LOCAL_ONLY` to reject URI
+schemes before image access and return the configured default path. Local-only
+mode allows plain local paths but does not authorize access to them;
+applications must validate the requested path. Replace the former boolean
+second argument (`true`) with the enum case.
 
 `read_csv()` uses PHP's CSV parser, including quoted separators and multiline
 fields. `read_file_contents()` is retained as a compatibility alias.

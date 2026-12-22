@@ -40,12 +40,14 @@ class File
     /**
      * Get full image link
      */
-    public static function image(string $name, bool $local_only = false): string
-    {
+    public static function image(
+        string $name,
+        Image_Access_Policy $policy = Image_Access_Policy::TRUSTED
+    ): string {
         $link = self::$image['location'];
         $link .= $name;
 
-        $image_size = self::probe_image($link, $local_only);
+        $image_size = self::probe_image($link, $policy);
 
         if (empty($name) || ! $image_size) {
             $link = self::$image['location'];
@@ -230,13 +232,12 @@ class File
      *
      * A missing local path is the ordinary "fall back to the default" case, so
      * it is answered without calling getimagesize() - which would otherwise
-     * raise a warning for something that is not an error. Anything carrying a
-     * URL schemes are handed to getimagesize() for trusted callers, so remote
-     * images work unless local-only mode is enabled.
+     * raise a warning for something that is not an error. URL schemes are
+     * handed to getimagesize() for trusted callers.
      */
-    private static function probe_image(string $link, bool $local_only): array|false
+    private static function probe_image(string $link, Image_Access_Policy $policy): array|false
     {
-        if ($local_only && preg_match('/^[a-z][a-z0-9+.\\-]*:/i', $link)) {
+        if ($policy === Image_Access_Policy::LOCAL_ONLY && preg_match('/^[a-z][a-z0-9+.\\-]*:/i', $link)) {
             return false;
         }
 

@@ -11,14 +11,25 @@ of public issues and pull requests.
 
 `Web_Service` sends requests to the URL supplied by the caller.
 `Website::image_size()` and `File::image()` can also read remote images through
-PHP's configured stream wrappers by default. Set `image_local_only => true` in
-the `Website` constructor or pass `true` as the second argument to
-`File::image()` to reject every URI scheme before image access. This permits
-plain local paths only; it does not establish that a local path is safe or
-authorized for the current user. Applications must still authorize local paths.
-Remote destination allowlists remain an application concern, so validate
-schemes and destinations before using the trusted-caller default with
-user-controlled locations, including restrictions on internal services.
+PHP's configured stream wrappers by default. Both APIs accept an
+`Image_Access_Policy`: `TRUSTED` preserves remote image reads, while
+`LOCAL_ONLY` rejects every URI scheme before image access. This permits plain
+local paths only; it does not establish that a local path is safe or authorized
+for the current user. Applications must still authorize local paths. Remote
+destination allowlists remain an application concern, so validate schemes and
+destinations before using the trusted default with user-controlled locations,
+including restrictions on internal services.
+
+```php
+File::image($name, Image_Access_Policy::LOCAL_ONLY);
+new Website(['name' => 'Example', 'host' => 'https://example.com/', 'made' => '2024',
+    'image_policy' => Image_Access_Policy::LOCAL_ONLY]);
+```
+
+When migrating this branch's boolean options, replace `File::image($name,
+true)` with the enum case, and replace `image_local_only => true` with
+`image_policy => Image_Access_Policy::LOCAL_ONLY`. The trusted behavior is the
+default for one-argument `File::image()` and an omitted `Website` policy.
 
 ## Files and downloads
 

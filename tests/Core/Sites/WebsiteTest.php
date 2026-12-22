@@ -1,5 +1,6 @@
 <?php
 
+use PHP_Library\Core\Files\Image_Access_Policy;
 use PHP_Library\Core\Sites\Website;
 
 beforeEach(function () {
@@ -136,7 +137,7 @@ it('measures a local image when local-only mode is enabled', function () {
         'name' => 'Test Site',
         'host' => 'https://example.com/',
         'made' => '2020',
-        'image_local_only' => true,
+        'image_policy' => Image_Access_Policy::LOCAL_ONLY,
     ]);
 
     $size = $site->image_size($this->icon);
@@ -164,7 +165,7 @@ it('rejects remote image sizing in local-only mode before opening the stream', f
             'name' => 'Test Site',
             'host' => 'https://example.com/',
             'made' => '2020',
-            'image_local_only' => true,
+            'image_policy' => Image_Access_Policy::LOCAL_ONLY,
         ]);
 
         expect($site->image_size($url))->toBeFalse()
@@ -180,7 +181,7 @@ it('rejects remote touch-icon sizing in local-only metadata rendering', function
             'name' => 'Test Site',
             'host' => 'https://example.com/',
             'made' => '2020',
-            'image_local_only' => true,
+            'image_policy' => Image_Access_Policy::LOCAL_ONLY,
         ]);
 
         $meta = $site->meta(['touch_icon' => $url]);
@@ -196,7 +197,7 @@ it('rejects non-HTTP URI schemes in local-only mode before opening their wrapper
         'name' => 'Test Site',
         'host' => 'https://example.com/',
         'made' => '2020',
-        'image_local_only' => true,
+        'image_policy' => Image_Access_Policy::LOCAL_ONLY,
     ]);
 
     expect($site->image_size('file://'.$this->icon))->toBeFalse()

@@ -62,11 +62,12 @@ and `extension`.
 properties: `$image`, `$errors`.
 
 ```php
-File::image(string $name, bool $local_only = false): string
+File::image(string $name, Image_Access_Policy $policy = Image_Access_Policy::TRUSTED): string
 ```
 
-Use the named argument `local_only: true` to reject URI schemes before image
-access; the configured default path is returned for a rejected candidate.
+The `Image_Access_Policy` enum has `TRUSTED` and `LOCAL_ONLY` cases. The latter
+rejects URI schemes before image access and returns the configured default
+path. Replace the former boolean second argument with the enum case.
 
 ### `Directory_Lister`
 
@@ -118,13 +119,15 @@ $service->response(array $params = []): array|false
 ### `Website`
 
 ```php
-new Website(array $params) // optional image_local_only: bool, default false
+new Website(array $params) // optional image_policy: Image_Access_Policy, default TRUSTED
 $site->image_size(string $image): mixed
 ```
 
-With `image_local_only => true`, `image_size()` rejects URI schemes before
-image access and records an error; `meta()` uses the same policy for touch-icon
-sizing.
+With `image_policy => Image_Access_Policy::LOCAL_ONLY`, `image_size()` rejects
+URI schemes before image access and records an error; `meta()` uses the same
+policy for touch-icon sizing. Omitting the option preserves trusted remote
+reads. Replace the former `image_local_only` boolean option with `image_policy`
+and an enum case.
 
 `add_to_head`, `add_to_bottom`, `add_to_images`, `add_to_creator`, `meta`,
 `head`, `bottom`, `creator`, `images`, `image_size`, `signature`,
