@@ -51,9 +51,12 @@ if (! $dump->mysql()) {
 $createdFiles = $dump->get_file();
 ```
 
-The password is passed through `MYSQL_PWD` rather than a password argument to
-`mysqldump`. The shell invocation still includes the password assignment, so
-this does not guarantee secrecy from local process inspection. Database names
-and connection arguments are shell-quoted. The destination directory must
-already exist and be writable. Keep these settings under trusted configuration;
-see [Security and trusted inputs](security.md) for credential and path boundaries.
+`Dump` starts `mysqldump` directly with separate arguments for the database,
+username and host. It passes the password through `MYSQL_PWD` in the child
+process environment, so the password is absent from shell command text and the
+child's argument list. Local processes with sufficient privileges may still
+inspect the child environment, and MySQL
+[discourages `MYSQL_PWD`](https://dev.mysql.com/doc/refman/8.0/en/environment-variables.html).
+The destination directory must already exist and be writable. Keep these
+settings under trusted configuration and protect the SQL files; see
+[Security and trusted inputs](security.md) for credential and path boundaries.

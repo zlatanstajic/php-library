@@ -32,17 +32,19 @@ values in a spreadsheet program.
 ## Database dumps and credentials
 
 Keep `Dump`'s executable, database names, connection settings and destination
-under trusted configuration. Shell quoting protects argument boundaries but
-does not authorize an executable, validate database names as path components,
-or restrict access to a destination. Store dump files outside web-served
-directories and restrict their filesystem permissions.
+under trusted configuration. Separate process arguments preserve argument
+boundaries but do not authorize an executable, validate database names as path
+components, or restrict access to a destination. Store dump files outside
+web-served directories and restrict their filesystem permissions.
 
-`Dump` supplies the password through `MYSQL_PWD`. It omits the password from
-the dump executable's arguments, but the shell invocation includes the assignment
-and local process inspection may expose it. MySQL also
+`Dump` starts the configured executable directly with separate arguments and
+supplies the password through `MYSQL_PWD` in the child environment. The password
+is absent from shell command text and the executable's argument list, but local
+process inspection may expose the child environment. MySQL also
 [discourages `MYSQL_PWD`](https://dev.mysql.com/doc/refman/8.0/en/environment-variables.html).
 Run dumps only in a trusted process environment with credentials limited to the
-required databases.
+required databases. Protect the generated SQL files as well, since they contain
+the dumped data.
 
 Keep recorded database errors and PHP warnings in access-controlled logs rather
 than showing them to visitors; they can contain connection or filesystem details.
