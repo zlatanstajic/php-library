@@ -11,8 +11,14 @@
 A dependency-light set of PHP 8.5 classes whose attributes and methods facilitate the development of web applications. PHP Library covers dates, validation, files, spreadsheets, HTTP services, site metadata and SQL connections, and can be dropped into any project or framework — [CodeIgniter](https://www.codeigniter.com), [Laravel](https://laravel.com) or none at all.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/zlatanstajic/php-library/master/assets/logos/logo-blue.png" alt="PHP Library" width="100%">
+  <a href="assets/social-preview.png"><img src="assets/social-preview.png" alt="PHP Library — PHP 8.5 building blocks" width="100%"></a>
 </p>
+
+The [social preview PNG](assets/social-preview.png) is generated from the editable [SVG source](assets/social-preview.svg), which uses the [blue PHP Library logo](assets/logos/logo-blue.png). Regenerate it from the repository root with:
+
+```bash
+ffmpeg -y -i assets/social-preview.svg -frames:v 1 -update 1 assets/social-preview.png
+```
 
 ## Table of Contents
 
