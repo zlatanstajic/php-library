@@ -11,9 +11,14 @@ of public issues and pull requests.
 
 `Web_Service` sends requests to the URL supplied by the caller.
 `Website::image_size()` and `File::image()` can also read remote images through
-PHP's configured stream wrappers. These helpers do not enforce an application
-destination allowlist. Validate allowed schemes and destinations before passing
-user-controlled locations to them, including restrictions on internal services.
+PHP's configured stream wrappers by default. Set `image_local_only => true` in
+the `Website` constructor or pass `true` as the second argument to
+`File::image()` to reject every URI scheme before image access. This permits
+plain local paths only; it does not establish that a local path is safe or
+authorized for the current user. Applications must still authorize local paths.
+Remote destination allowlists remain an application concern, so validate
+schemes and destinations before using the trusted-caller default with
+user-controlled locations, including restrictions on internal services.
 
 ## Files and downloads
 

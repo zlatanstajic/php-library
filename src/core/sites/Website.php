@@ -59,6 +59,11 @@ class Website extends Testing
     private string $keywords = 'simple, website';
 
     /**
+     * Whether image sizing is limited to local paths
+     */
+    private bool $image_local_only = false;
+
+    /**
      * Head data
      */
     private array $head = [];
@@ -151,6 +156,8 @@ class Website extends Testing
         empty($params['keywords'])
             ? null
             : $this->set_keywords($params['keywords']);
+
+        $this->image_local_only = ($params['image_local_only'] ?? false) === true;
     }
 
     /**
@@ -391,6 +398,12 @@ class Website extends Testing
      */
     public function image_size(string $image): mixed
     {
+        if ($this->image_local_only && preg_match('/^[a-z][a-z0-9+.\-]*:/i', $image)) {
+            $this->set_error('Image location must be a local path when image_local_only is enabled');
+
+            return false;
+        }
+
         try {
             $image_size = getimagesize($image);
         } catch (Exception $e) {

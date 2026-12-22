@@ -61,6 +61,13 @@ and `extension`.
 `read_file_contents` and `force_download`. Public configuration/status
 properties: `$image`, `$errors`.
 
+```php
+File::image(string $name, bool $local_only = false): string
+```
+
+Use the named argument `local_only: true` to reject URI schemes before image
+access; the configured default path is returned for a rejected candidate.
+
 ### `Directory_Lister`
 
 ```php
@@ -109,6 +116,15 @@ $service->response(array $params = []): array|false
 ```
 
 ### `Website`
+
+```php
+new Website(array $params) // optional image_local_only: bool, default false
+$site->image_size(string $image): mixed
+```
+
+With `image_local_only => true`, `image_size()` rejects URI schemes before
+image access and records an error; `meta()` uses the same policy for touch-icon
+sizing.
 
 `add_to_head`, `add_to_bottom`, `add_to_images`, `add_to_creator`, `meta`,
 `head`, `bottom`, `creator`, `images`, `image_size`, `signature`,

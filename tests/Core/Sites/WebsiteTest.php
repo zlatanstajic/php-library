@@ -131,6 +131,78 @@ it('measures a local image', function () {
         ->and($size['width_height'])->toBe('1x1');
 });
 
+it('measures a local image when local-only mode is enabled', function () {
+    $site = new Website([
+        'name' => 'Test Site',
+        'host' => 'https://example.com/',
+        'made' => '2020',
+        'image_local_only' => true,
+    ]);
+
+    $size = $site->image_size($this->icon);
+
+    expect($size['width'])->toBe(1)
+        ->and($size['height'])->toBe(1);
+});
+
+it('preserves remote image sizing by default', function () {
+    with_image_server(function (string $url, string $counter) {
+        $site = new Website([
+            'name' => 'Test Site',
+            'host' => 'https://example.com/',
+            'made' => '2020',
+        ]);
+
+        expect($site->image_size($url)['width'])->toBe(1)
+            ->and(image_server_requests($counter))->toBeGreaterThan(0);
+    });
+});
+
+it('rejects remote image sizing in local-only mode before opening the stream', function () {
+    with_image_server(function (string $url, string $counter) {
+        $site = new Website([
+            'name' => 'Test Site',
+            'host' => 'https://example.com/',
+            'made' => '2020',
+            'image_local_only' => true,
+        ]);
+
+        expect($site->image_size($url))->toBeFalse()
+            ->and($site->has_errors())->toBeTrue()
+            ->and(implode(' ', $site->get_error()))->toContain('local')
+            ->and(image_server_requests($counter))->toBe(0);
+    });
+});
+
+it('rejects remote touch-icon sizing in local-only metadata rendering', function () {
+    with_image_server(function (string $url, string $counter) {
+        $site = new Website([
+            'name' => 'Test Site',
+            'host' => 'https://example.com/',
+            'made' => '2020',
+            'image_local_only' => true,
+        ]);
+
+        $meta = $site->meta(['touch_icon' => $url]);
+
+        expect($meta)->not->toContain('apple-touch-icon')
+            ->and($site->has_errors())->toBeTrue()
+            ->and(image_server_requests($counter))->toBe(0);
+    });
+});
+
+it('rejects non-HTTP URI schemes in local-only mode before opening their wrapper', function () {
+    $site = new Website([
+        'name' => 'Test Site',
+        'host' => 'https://example.com/',
+        'made' => '2020',
+        'image_local_only' => true,
+    ]);
+
+    expect($site->image_size('file://'.$this->icon))->toBeFalse()
+        ->and($site->has_errors())->toBeTrue();
+});
+
 it('renders a copyright signature spanning made year to now', function () {
     $signature = $this->site->signature();
 

@@ -27,7 +27,14 @@ File::$image = [
 ];
 
 $path = File::image('profile.png');
+$localPath = File::image('profile.png', local_only: true); // reject URI schemes
 ```
+
+The second argument enables local-only mode: URI schemes are rejected before
+image access and the configured default path is returned. Omitting the argument
+preserves remote image reads for trusted callers. Local-only mode allows plain
+local paths but does not authorize access to them; applications must validate
+the requested path.
 
 `read_csv()` uses PHP's CSV parser, including quoted separators and multiline
 fields. `read_file_contents()` is retained as a compatibility alias.

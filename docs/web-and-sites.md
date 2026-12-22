@@ -47,6 +47,7 @@ $site = new Website([
     'language' => 'EN',
     'charset' => 'UTF-8',
     'description' => 'Example website',
+    'image_local_only' => true,
 ]);
 
 $site->add_to_images([
@@ -78,7 +79,11 @@ deprecated compatibility state.
 
 Use `creator($key)` and `images($key)` to read configured entries.
 `image_size($path)` returns `width`, `height` and `width_height` for a valid
-image.
+image. With `image_local_only => true`, it rejects any URI scheme before
+opening the image and records an error; `meta()` applies the same policy when
+sizing a touch icon. The default is `false`, which preserves remote image
+reads for trusted callers. Local-only mode allows plain local paths but does
+not authorize them; validate access to local files in the application.
 
 Remote URLs and asset markup must come from trusted configuration or be validated
 by the application. See [Security and trusted inputs](security.md) for the URL
