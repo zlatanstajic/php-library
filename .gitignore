@@ -6,3 +6,4 @@ build/
 docs/_build/
 vendor/
 brag-*
+/graphify-out/
