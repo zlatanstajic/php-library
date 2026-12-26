@@ -51,10 +51,11 @@ it('does not execute a shell command injected through the host', function () {
 });
 
 it('keeps the password out of recorded file paths', function () {
+    $password = 'sup3rs3cret';
     $dump = new Dump([
         'command' => 'true',
         'destination' => $this->dir,
-        'connection' => ['password' => 'sup3rs3cret'],
+        'connection' => ['password' => $password],
         'databases' => ['db'],
     ]);
 
@@ -62,10 +63,87 @@ it('keeps the password out of recorded file paths', function () {
 
     $recorded = implode(' ', $dump->get_file());
 
-    expect($recorded)->not->toContain('sup3rs3cret');
+    expect(str_contains($recorded, $password))->toBeFalse();
+});
+
+it('passes the password through the child environment and preserves both output modes', function () {
+    $password = 'dump-password-sentinel';
+    $sql = "-- fixture dump\nSELECT 1;\n";
+    $command = $this->dir.'fake-mysqldump';
+    $script = <<<'SH'
+#!/bin/sh
+if [ "$MYSQL_PWD" != "__EXPECTED_PASSWORD__" ]; then
+    exit 23
+fi
+if [ "$#" -ne 3 ] || [ "$1" != 'app' ] || [ "$2" != '--user=backup' ] || [ "$3" != '--host=db.local' ]; then
+    exit 24
+fi
+printf '%s\n' '-- fixture dump' 'SELECT 1;'
+SH;
+    $script = str_replace('__EXPECTED_PASSWORD__', $password, $script);
+
+    file_put_contents($command, $script);
+    chmod($command, 0700);
+
+    $overrideDestination = $this->dir.'override/';
+    mkdir($overrideDestination);
+    $overrideDump = new Dump([
+        'command' => $command,
+        'destination' => $overrideDestination,
+        'connection' => [
+            'host' => 'db.local',
+            'username' => 'backup',
+            'password' => $password,
+        ],
+        'databases' => ['app'],
+    ]);
+
+    expect($overrideDump->mysql(true))->toBeTrue()
+        ->and($overrideDump->get_file())->toBe([$overrideDestination.'app.sql'])
+        ->and(file_get_contents($overrideDestination.'app.sql'))->toBe($sql)
+        ->and($overrideDump->get_success())->toBe(['Database app is dumped'])
+        ->and($overrideDump->get_error())->toBe([]);
+
+    $timestampedDestination = $this->dir.'timestamped/';
+    mkdir($timestampedDestination);
+    $timestampedDump = new Dump([
+        'command' => $command,
+        'destination' => $timestampedDestination,
+        'connection' => [
+            'host' => 'db.local',
+            'username' => 'backup',
+            'password' => $password,
+        ],
+        'databases' => ['app'],
+    ]);
+
+    expect($timestampedDump->mysql())->toBeTrue()
+        ->and($timestampedDump->get_file())->toHaveCount(1)
+        ->and($timestampedDump->get_file()[0])->toStartWith($timestampedDestination.'mysqldump/')
+        ->and(basename($timestampedDump->get_file()[0]))->toMatch('/^\d{12}_-_app\.sql$/')
+        ->and(file_get_contents($timestampedDump->get_file()[0]))->toBe($sql)
+        ->and($timestampedDump->get_success())->toBe(['Database app is dumped'])
+        ->and($timestampedDump->get_error())->toBe([]);
 });
 
 it('reports a failed dump rather than throwing when the file never appears', function () {
+    $password = 'failure-password-sentinel';
+    $dump = new Dump([
+        'command' => 'true',
+        'destination' => $this->dir.'missing/',
+        'connection' => ['password' => $password],
+        'databases' => ['nodb'],
+    ]);
+
+    expect($dump->mysql(true))->toBeFalse()
+        ->and($dump->has_errors())->toBeTrue()
+        ->and(implode(' ', $dump->get_error()))->toContain('Failed to dump')
+        ->and(is_file($dump->get_file()[0]))->toBeFalse()
+        ->and(str_contains(implode(' ', $dump->get_error()), $password))->toBeFalse();
+});
+
+it('records failure without throwing when the dump output is empty', function () {
+    // A zero-byte output is a failed dump even though the path exists.
     $dump = new Dump([
         'command' => 'true',
         'destination' => $this->dir,
@@ -74,21 +152,10 @@ it('reports a failed dump rather than throwing when the file never appears', fun
 
     expect($dump->mysql(true))->toBeFalse()
         ->and($dump->has_errors())->toBeTrue()
-        ->and(implode(' ', $dump->get_error()))->toContain('Failed to dump');
+        ->and($dump->get_error())->toContain('Failed to dump nodb database');
 });
 
-it('does not warn when the dump file is missing', function () {
-    // filesize() on a missing path warned before the is_file() guard.
-    $dump = new Dump([
-        'command' => 'true',
-        'destination' => $this->dir,
-        'databases' => ['nodb'],
-    ]);
-
-    expect(fn () => $dump->mysql(true))->not->toThrow(Throwable::class);
-});
-
-it('drives the unavailable-exec branch through testing mode', function () {
+it('drives the unavailable-proc-open branch through testing mode', function () {
     $dump = new Dump(['destination' => $this->dir, 'databases' => ['db']]);
     $dump->turn_on();
 

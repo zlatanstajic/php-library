@@ -125,8 +125,7 @@ class Dump extends Testing
     /**
      * Create filename for dumped file
      *
-     * Returns a bare path. Quoting is the caller's job and is handled by
-     * escapeshellarg() in execute_command().
+     * Returns a bare path for the output file descriptor.
      */
     private function create_filename(string $folder_name, string $database): string
     {
@@ -174,27 +173,37 @@ class Dump extends Testing
     /**
      * Execute dump command
      *
-     * Every interpolated value is passed through escapeshellarg(), so a
-     * database name, host or path can no longer break out into the shell.
-     * The password travels in MYSQL_PWD rather than in the arguments of the
-     * dump executable. The shell invocation still contains the assignment, so
-     * this requires a trusted local process environment.
+     * Pass values as direct arguments and keep the password in the child
+     * process environment.
      */
     private function execute_command(string $filename, string $database): void
     {
-        $command = 'MYSQL_PWD='.escapeshellarg($this->connection['password']).' ';
+        $environment = getenv();
+        $environment['MYSQL_PWD'] = $this->connection['password'];
 
-        $command .= escapeshellarg($this->command);
-        $command .= ' ';
-        $command .= escapeshellarg($database);
-        $command .= ' --user=';
-        $command .= escapeshellarg($this->connection['username']);
-        $command .= ' --host=';
-        $command .= escapeshellarg($this->connection['host']);
-        $command .= ' > ';
-        $command .= escapeshellarg($filename);
+        $process = proc_open(
+            [
+                $this->command,
+                $database,
+                '--user='.$this->connection['username'],
+                '--host='.$this->connection['host'],
+            ],
+            [
+                0 => ['pipe', 'r'],
+                1 => ['file', $filename, 'w'],
+                2 => ['file', 'php://stderr', 'a'],
+            ],
+            $pipes,
+            null,
+            $environment,
+        );
 
-        exec($command);
+        if (! is_resource($process)) {
+            return;
+        }
+
+        fclose($pipes[0]);
+        proc_close($process);
     }
 
     /**
@@ -202,7 +211,7 @@ class Dump extends Testing
      */
     public function mysql(bool $override = false): bool
     {
-        $this->is_function_available('exec');
+        $this->is_function_available('proc_open');
 
         if ($this->has_databases() && ! $this->has_errors()) {
             $this->override = $override;
