@@ -39,6 +39,7 @@ decodes the JSON response into an array. Other supported option keys are
 
 ```php
 use PHP_Library\Core\Sites\Website;
+use PHP_Library\Core\Files\Image_Access_Policy;
 
 $site = new Website([
     'name' => 'Example',
@@ -47,6 +48,7 @@ $site = new Website([
     'language' => 'EN',
     'charset' => 'UTF-8',
     'description' => 'Example website',
+    'image_policy' => Image_Access_Policy::LOCAL_ONLY,
 ]);
 
 $site->add_to_images([
@@ -78,7 +80,13 @@ deprecated compatibility state.
 
 Use `creator($key)` and `images($key)` to read configured entries.
 `image_size($path)` returns `width`, `height` and `width_height` for a valid
-image.
+image. `image_policy => Image_Access_Policy::LOCAL_ONLY` rejects any URI scheme
+before opening the image and records an error; `meta()` applies the same policy
+when sizing a touch icon. The default is `Image_Access_Policy::TRUSTED`, which
+preserves remote image reads for trusted callers. Local-only mode allows plain
+local paths but does not authorize them; validate access to local files in the
+application. Migrate the former `image_local_only => true` option to
+`image_policy => Image_Access_Policy::LOCAL_ONLY`.
 
 Remote URLs and asset markup must come from trusted configuration or be validated
 by the application. See [Security and trusted inputs](security.md) for the URL
