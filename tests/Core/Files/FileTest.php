@@ -1,6 +1,7 @@
 <?php
 
 use PHP_Library\Core\Files\File;
+use PHP_Library\Core\Files\Image_Access_Policy;
 
 beforeEach(function () {
     $this->dir = temp_dir('file');
@@ -132,4 +133,50 @@ it('returns the real image when it exists', function () {
     write_png($this->dir.'real.png');
 
     expect(File::image('real.png'))->toBe($this->dir.'real.png');
+});
+
+it('returns a local image when local-only mode is enabled', function () {
+    File::$image = [
+        'location' => $this->dir,
+        'default' => 'default.png',
+    ];
+    write_png($this->dir.'real.png');
+
+    expect(File::image('real.png', Image_Access_Policy::LOCAL_ONLY))->toBe($this->dir.'real.png');
+});
+
+it('preserves remote image reads by default', function () {
+    with_image_server(function (string $url, string $counter) {
+        File::$image = [
+            'location' => dirname($url).'/',
+            'default' => 'default.png',
+        ];
+        $name = basename(parse_url($url, PHP_URL_PATH)).'?counter='.rawurlencode($counter);
+
+        expect(File::image($name))->toBe(File::$image['location'].$name)
+            ->and(image_server_requests($counter))->toBeGreaterThan(0);
+    });
+});
+
+it('returns the configured default for a remote image in local-only mode without opening it', function () {
+    with_image_server(function (string $url, string $counter) {
+        File::$image = [
+            'location' => dirname($url).'/',
+            'default' => 'default.png',
+        ];
+        $name = basename(parse_url($url, PHP_URL_PATH)).'?counter='.rawurlencode($counter);
+
+        expect(File::image($name, Image_Access_Policy::LOCAL_ONLY))->toBe(File::$image['location'].'default.png')
+            ->and(image_server_requests($counter))->toBe(0);
+    });
+});
+
+it('rejects non-HTTP URI schemes before opening their wrapper', function () {
+    File::$image = [
+        'location' => 'file://'.$this->dir,
+        'default' => 'default.png',
+    ];
+    write_png($this->dir.'real.png');
+
+    expect(File::image('real.png', Image_Access_Policy::LOCAL_ONLY))->toBe('file://'.$this->dir.'default.png');
 });

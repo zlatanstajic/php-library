@@ -11,6 +11,7 @@
 namespace PHP_Library\Core\Sites;
 
 use Exception;
+use PHP_Library\Core\Files\Image_Access_Policy;
 use PHP_Library\System\Examinations\Testing;
 
 /**
@@ -57,6 +58,11 @@ class Website extends Testing
      * Website keywords
      */
     private string $keywords = 'simple, website';
+
+    /**
+     * Whether image sizing is limited to local paths
+     */
+    private Image_Access_Policy $image_policy = Image_Access_Policy::TRUSTED;
 
     /**
      * Head data
@@ -151,6 +157,14 @@ class Website extends Testing
         empty($params['keywords'])
             ? null
             : $this->set_keywords($params['keywords']);
+
+        $image_policy = $params['image_policy'] ?? Image_Access_Policy::TRUSTED;
+
+        if ($image_policy instanceof Image_Access_Policy) {
+            $this->image_policy = $image_policy;
+        } else {
+            $this->set_error('Image policy must be an Image_Access_Policy');
+        }
     }
 
     /**
@@ -391,6 +405,12 @@ class Website extends Testing
      */
     public function image_size(string $image): mixed
     {
+        if ($this->image_policy === Image_Access_Policy::LOCAL_ONLY && preg_match('/^[a-z][a-z0-9+.\-]*:/i', $image)) {
+            $this->set_error('Image location must be a local path when local-only image policy is enabled');
+
+            return false;
+        }
+
         try {
             $image_size = getimagesize($image);
         } catch (Exception $e) {
